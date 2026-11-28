@@ -5,6 +5,8 @@
 // Written 2026-11-28 evening. Every story was verified against Reuters / AP /
 // AFP / BBC reporting for Friday 27 November 2026; the lead is the US disabling
 // of the Pacific Archer, which tried to run the naval blockade of Iran.
+// UI revision, same evening: lead ship illustration, a pictogram in every card,
+// a three-column "Also today" index, higher-contrast masthead, globe, footer.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -196,6 +198,80 @@ function para(x: number, y: number, s: string, scale: number, maxChars: number, 
   return y + lines.length * step;
 }
 
+// Small pictograms, drawn in white inside a card's accent box (a 32x32
+// area). At most a handful of shapes each, lines no thinner than 2px, so
+// they still read as something at 300px. `acc` is the card's accent colour,
+// used for cut-out details on a white shape.
+function drawIcon(kind: string, ox: number, oy: number, acc: number[]): void {
+  if (kind === "bank") {
+    tri(ox + 4, oy + 14, ox + 28, oy + 14, ox + 16, oy + 5, WHITE);
+    box(ox + 7, oy + 14, 4, 15, WHITE);
+    box(ox + 14, oy + 14, 4, 15, WHITE);
+    box(ox + 21, oy + 14, 4, 15, WHITE);
+    box(ox + 4, oy + 29, 24, 3, WHITE);
+  } else if (kind === "drone") {
+    box(ox + 12, oy + 12, 8, 8, WHITE);
+    seg(ox + 12, oy + 16, ox + 4, oy + 6, WHITE, 3);
+    seg(ox + 20, oy + 16, ox + 28, oy + 6, WHITE, 3);
+    seg(ox + 12, oy + 16, ox + 4, oy + 26, WHITE, 3);
+    seg(ox + 20, oy + 16, ox + 28, oy + 26, WHITE, 3);
+  } else if (kind === "speech") {
+    box(ox + 4, oy + 4, 24, 18, WHITE);
+    tri(ox + 8, oy + 22, ox + 16, oy + 22, ox + 8, oy + 30, WHITE);
+    seg(ox + 8, oy + 10, ox + 24, oy + 10, acc, 2);
+    seg(ox + 8, oy + 15, ox + 20, oy + 15, acc, 2);
+  } else if (kind === "burst") {
+    seg(ox + 16, oy + 4, ox + 16, oy + 28, WHITE, 3);
+    seg(ox + 4, oy + 16, ox + 28, oy + 16, WHITE, 3);
+    seg(ox + 8, oy + 8, ox + 24, oy + 24, WHITE, 3);
+    seg(ox + 24, oy + 8, ox + 8, oy + 24, WHITE, 3);
+  } else if (kind === "laser") {
+    seg(ox + 6, oy + 26, ox + 13, oy + 10, WHITE, 3);
+    seg(ox + 13, oy + 10, ox + 19, oy + 26, WHITE, 3);
+    seg(ox + 19, oy + 26, ox + 26, oy + 10, WHITE, 3);
+  } else if (kind === "crescent") {
+    ring(ox + 16, oy + 16, 11, WHITE, 3);
+    box(ox + 16, oy + 4, 14, 24, acc);
+  } else if (kind === "waves") {
+    seg(ox + 4, oy + 12, ox + 16, oy + 17, WHITE, 3);
+    seg(ox + 16, oy + 17, ox + 28, oy + 12, WHITE, 3);
+    seg(ox + 4, oy + 22, ox + 16, oy + 27, WHITE, 3);
+    seg(ox + 16, oy + 27, ox + 28, oy + 22, WHITE, 3);
+  } else if (kind === "scales") {
+    seg(ox + 16, oy + 6, ox + 16, oy + 28, WHITE, 3);
+    seg(ox + 6, oy + 10, ox + 26, oy + 10, WHITE, 3);
+    seg(ox + 8, oy + 10, ox + 8, oy + 18, WHITE, 2);
+    seg(ox + 24, oy + 10, ox + 24, oy + 18, WHITE, 2);
+    tri(ox + 4, oy + 18, ox + 12, oy + 18, ox + 8, oy + 26, WHITE);
+    tri(ox + 20, oy + 18, ox + 28, oy + 18, ox + 24, oy + 26, WHITE);
+  } else if (kind === "ballot") {
+    box(ox + 13, oy + 2, 6, 10, WHITE);
+    box(ox + 6, oy + 12, 20, 16, WHITE);
+    seg(ox + 12, oy + 12, ox + 20, oy + 12, acc, 2);
+  } else if (kind === "gavel") {
+    box(ox + 6, oy + 8, 14, 7, WHITE);
+    seg(ox + 16, oy + 15, ox + 26, oy + 28, WHITE, 3);
+    box(ox + 4, oy + 29, 24, 3, WHITE);
+  } else if (kind === "book") {
+    box(ox + 6, oy + 6, 20, 20, WHITE);
+    seg(ox + 12, oy + 6, ox + 12, oy + 26, acc, 2);
+    seg(ox + 16, oy + 12, ox + 24, oy + 12, acc, 2);
+  } else if (kind === "bars") {
+    box(ox + 6, oy + 22, 6, 8, WHITE);
+    box(ox + 14, oy + 16, 6, 14, WHITE);
+    box(ox + 22, oy + 10, 6, 20, WHITE);
+    seg(ox + 5, oy + 12, ox + 27, oy + 4, WHITE, 3);
+  } else if (kind === "storm") {
+    box(ox + 6, oy + 12, 20, 10, WHITE);
+    box(ox + 11, oy + 7, 10, 6, WHITE);
+    tri(ox + 14, oy + 22, ox + 20, oy + 22, ox + 16, oy + 30, WHITE);
+  } else if (kind === "barrel") {
+    box(ox + 9, oy + 6, 14, 20, WHITE);
+    seg(ox + 9, oy + 12, ox + 23, oy + 12, acc, 2);
+    seg(ox + 9, oy + 20, ox + 23, oy + 20, acc, 2);
+  }
+}
+
 // A section header bar: red fill, ink frame, white caps.
 function bar(x: number, y: number, w: number, s: string): void {
   box(x, y, w, 32, BANNER);
@@ -204,18 +280,19 @@ function bar(x: number, y: number, w: number, s: string): void {
 }
 
 // One story card. The card grows with its body, so callers must leave room:
-// a two-line head plus a two-line body is exactly 118 tall, the column pitch.
-function card(x: number, y: number, w: number, accent: number[], sym: string, kick: string, heads: string[], body: string): void {
+// a two-line head plus a two-line body is 114 tall against a 118 pitch,
+// leaving a 4px breathing gap between cards.
+function card(x: number, y: number, w: number, accent: number[], icon: string, kick: string, heads: string[], body: string): void {
   const n = wrap(body, Math.floor((w - 10) / 12)).length;
-  const h = 20 + heads.length * 27 + 6 + n * 17 + 4;
+  const h = 20 + heads.length * 26 + 6 + n * 16 + 4;
   box(x - 8, y - 6, w + 16, h, WHITE);
   frame(x - 8, y - 6, w + 16, h, GREY, 1);
   box(x - 8, y - 6, 5, h, accent);
-  box(x + w - 28, y, 28, 28, accent);
-  text(x + w - 22, y + 5, sym, 3, WHITE);
+  box(x + w - 40, y, 40, 40, accent);
+  drawIcon(icon, x + w - 36, y + 4, accent);
   text(x, y, kick, 2, accent);
-  heads.forEach((ln, i) => text(x, y + 20 + i * 27, ln, 3, INK));
-  para(x, y + 20 + heads.length * 27 + 6, body, 2, Math.floor((w - 10) / 12), INK, 17);
+  heads.forEach((ln, i) => text(x, y + 20 + i * 26, ln, 3, INK));
+  para(x, y + 20 + heads.length * 26 + 6, body, 2, Math.floor((w - 10) / 12), INK, 16);
 }
 
 // CRC-32 (IEEE) and a minimal deterministic PNG writer.
@@ -264,38 +341,64 @@ function pngBytes(): Buffer {
   ]);
 }
 
-// The day's stories: [accent, symbol, kicker, headline lines, body].
-// Bodies are kept to two wrapped lines so each card is exactly 118 tall.
+// The day's stories: [accent, pictogram, kicker, headline lines, body].
+// Bodies are kept to two wrapped lines so each card is 114 tall, 4px short
+// of the 118 pitch, leaving a breathing gap between cards.
 const WAR: [number[], string, string, string[], string][] = [
-  [TEAL, "!", "EU - UKRAINE", ["EU FAILS TO", "FUND UKRAINE"], "EU SPLIT ON 45BN EURO UKRAINE LOAN. NO DEAL YET."],
-  [BLUE, "!", "WAR - UKRAINE", ["RUSSIA FIRES", "155 DRONES"], "ONE KILLED. ESTONIA SCRAMBLES NATO JETS."],
-  [BANNER, "!", "WAR - UKRAINE", ["ZELENSKY:", "PUTIN NO FRIEND"], "ZELENSKY TELLS BBC TRUMP IS WRONG ON PUTIN."],
-  [BLUE, "!", "GAZA", ["GAZA STRIKES", "KILL FIVE"], "FIVE KILLED FRIDAY. TOLL SINCE TRUCE TOPS 1,700."],
-  [TEAL, "!", "WAR - UKRAINE", ["UKRAINE LASER", "KILLS DRONE"], "FIRST LASER KILL OF A JET DRONE, KYIV SAYS."],
-  [BANNER, "!", "MECCA ALLIANCE", ["MECCA PACT", "HOLDS TALKS"], "SAUDI, PAKISTAN, TURKEY DEEPEN DEFENCE TIES."],
+  [TEAL, "bank", "BRUSSELS", ["EU FAILS TO", "FUND UKRAINE"], "EU SPLIT ON 45BN EURO UKRAINE LOAN. NO DEAL YET."],
+  [BLUE, "drone", "ZAPORIZHZHIA", ["RUSSIA FIRES", "155 DRONES"], "ONE KILLED. ESTONIA SCRAMBLES NATO JETS."],
+  [BANNER, "speech", "KYIV", ["ZELENSKY:", "PUTIN NO FRIEND"], "ZELENSKY TELLS BBC TRUMP IS WRONG ON PUTIN."],
+  [BLUE, "burst", "GAZA", ["GAZA STRIKES", "KILL FIVE"], "FIVE KILLED FRIDAY. TOLL SINCE TRUCE TOPS 1,700."],
+  [TEAL, "laser", "KYIV", ["UKRAINE LASER", "KILLS DRONE"], "FIRST LASER KILL OF A JET DRONE, KYIV SAYS."],
+  [BANNER, "crescent", "ISLAMABAD", ["MECCA PACT", "HOLDS TALKS"], "SAUDI, PAKISTAN, TURKEY DEEPEN DEFENCE TIES."],
 ];
 
 const WORLD: [number[], string, string, string[], string][] = [
-  [GOLD, "*", "DISASTER - ECUADOR", ["FLOODS KILL", "34 IN ECUADOR"], "EL NINO RAINS KILL 34. 47,000 AFFECTED."],
-  [TEAL, "*", "OCEANIA - NZ", ["NZ DEADLOCK", "65 OF 130"], "COALITION ONE SEAT SHORT. LUXON SEEKS A DEAL."],
-  [INK, "?", "EUROPE - SPAIN", ["SPAIN VOTES", "ON SUNDAY"], "SNAP ELECTION SUNDAY. CONSERVATIVES LEAD POLLS."],
-  [BLUE, "?", "JUSTICE - KENYA", ["CULT LEADER", "GUILTY 123"], "MACKENZIE GUILTY OVER 123 STARVED FOLLOWERS."],
-  [TEAL, "+", "CANADA", ["COURT UPHOLDS", "BILL 21 BAN"], "QUEBEC RELIGIOUS SYMBOLS BAN STANDS."],
-  [GOLD, "+", "MARKETS - CHINA", ["CHINA STOCKS", "SOAR"], "SHANGHAI UP 3.7 PCT. CHINEXT UP 11.6 PCT."],
+  [GOLD, "waves", "DISASTER - ECUADOR", ["FLOODS KILL", "34 IN ECUADOR"], "EL NINO RAINS KILL 34. 47,000 AFFECTED."],
+  [TEAL, "scales", "OCEANIA - NZ", ["NZ DEADLOCK", "65 OF 130"], "COALITION ONE SEAT SHORT. LUXON SEEKS A DEAL."],
+  [INK, "ballot", "EUROPE - SPAIN", ["SPAIN VOTES", "ON SUNDAY"], "SNAP ELECTION SUNDAY. CONSERVATIVES LEAD POLLS."],
+  [BLUE, "gavel", "JUSTICE - KENYA", ["CULT LEADER", "GUILTY 123"], "MACKENZIE GUILTY OVER 123 STARVED FOLLOWERS."],
+  [TEAL, "book", "CANADA", ["COURT UPHOLDS", "BILL 21 BAN"], "QUEBEC RELIGIOUS SYMBOLS BAN STANDS."],
+  [GOLD, "bars", "MARKETS - CHINA", ["CHINA STOCKS", "SOAR"], "SHANGHAI UP 3.7 PCT. CHINEXT UP 11.6 PCT."],
 ];
 
-const STRIP = "CPTPP INDONESIA TALKS - INDIA RESCUES 164 INDONESIANS - PONGKOR 13 DEAD - WALL ST BEST WEEK - BLACK FRIDAY $13BN ONLINE - FRANCE IN RECESSION - ECB PICKS DE COS - AIR FORCE CLOUD HACK - KARACHI 8 DEAD - UN 16 HUNGER HOTSPOTS - MESSI OUT OF PLAYOFFS - UN CONDEMNS KUWAIT ATTACK - VENEZUELA EASES - MEXICO DEA ROW - PRABOWO PROBES KARHUTLA - NVIDIA BLACKWELL IN SHANGHAI - AUSTRALIA GAS LAW";
+// The rest of the day, as short index items (each fits one line of a
+// three-column list, 24 characters at most).
+const STRIP_ITEMS: string[] = [
+  "CPTPP INDONESIA TALKS",
+  "164 FREED IN INDIA",
+  "PONGKOR 13 DEAD",
+  "WALL ST BEST WEEK",
+  "BLACK FRIDAY $13BN",
+  "FRANCE IN RECESSION",
+  "ECB PICKS DE COS",
+  "AIR FORCE CLOUD HACK",
+  "KARACHI 8 DEAD",
+  "UN 16 HUNGER HOTSPOTS",
+  "MESSI OUT OF PLAYOFFS",
+  "UN SLAMS KUWAIT ATTACK",
+  "VENEZUELA EASES",
+  "MEXICO DEA ROW",
+  "PRABOWO PROBES KARHUTLA",
+  "NVIDIA CHIPS IN SHANGHAI",
+  "AUSTRALIA GAS LAW",
+];
 
 function drawPage(): void {
   box(0, 0, W, H, PAPER);
   // Masthead.
   box(0, 0, W, 104, BANNER);
+  ring(40, 52, 26, WHITE, 3);
+  seg(14, 52, 66, 52, WHITE, 2);
+  seg(40, 26, 40, 78, WHITE, 2);
+  box(30, 40, 6, 6, GOLD);
+  box(46, 58, 6, 6, GOLD);
   textCentred(430, 16, "THE WORLD IN ONE DAY", 6, WHITE);
-  textCentred(430, 66, "FRIDAY 27 NOVEMBER 2026 - 32 STORIES", 3, GOLD);
-  box(880, 16, 120, 72, GOLD);
-  frame(880, 16, 120, 72, WHITE, 3);
-  text(892, 28, "27 NOV", 3, INK);
-  text(916, 58, "2026", 3, INK);
+  textCentred(430, 66, "FRIDAY 27 NOVEMBER 2026 - 32 STORIES", 3, WHITE);
+  box(860, 16, 140, 72, GOLD);
+  frame(860, 16, 140, 72, WHITE, 3);
+  textCentred(930, 28, "27 NOV", 3, INK);
+  textCentred(930, 58, "2026", 3, INK);
   box(0, 104, W, 8, GOLD);
 
   // Column 1: the lead story.
@@ -306,20 +409,32 @@ function drawPage(): void {
   text(24, 164, "GULF - IRAN", 2, BANNER);
   text(24, 184, "US DISABLES", 4, INK);
   text(24, 220, "BLOCKADE", 4, INK);
-  text(24, 256, "RUNNER", 4, INK);
+  text(24, 256, "SHIP", 4, INK);
   para(24, 300, "US STRUCK THE PACIFIC ARCHER IN THE GULF OF OMAN. CREW SAFE. TEHRAN VOWS TO BREAK THE BLOCKADE.", 2, 25, INK, 17);
-  frame(130, 390, 100, 80, INK, 2);
-  ring(180, 430, 34, BLUE, 4);
-  seg(146, 430, 214, 430, BLUE, 3);
-  seg(180, 396, 180, 464, BLUE, 3);
-  text(166, 414, "!", 3, BANNER);
-  card(24, 486, 312, ORANGE, "!", "STORM - USA", ["STORM LEAVES", "500,000 DARK"], "POWER OUT ACROSS THE EAST. MACYS PARADE MOVED TO SATURDAY.");
-  tri(180, 640, 158, 672, 202, 672, ORANGE);
-  card(24, 692, 312, BANNER, "$", "MARKETS", ["OIL NEARS", "$100 A BARREL"], "BRENT 95.44 DOLLARS. FIRST WEEKLY GAIN IN NOVEMBER.");
-  box(60, 856, 40, 12, BANNER);
-  box(120, 846, 40, 22, TEAL);
-  box(180, 836, 40, 32, BANNER);
-  box(240, 850, 40, 18, GOLD);
+  // The lead picture: a plain merchant ship on the sea, stopped by a
+  // no-entry mark in front of its bow. No guns, no fire: the US disabled
+  // the ship, it was not a battle.
+  box(80, 418, 180, 20, INK);
+  tri(260, 418, 296, 418, 260, 438, INK);
+  box(120, 404, 60, 14, INK);
+  box(150, 392, 16, 14, BANNER);
+  seg(230, 392, 230, 418, INK, 3);
+  seg(30, 448, 105, 453, BLUE, 3);
+  seg(105, 453, 180, 448, BLUE, 3);
+  seg(180, 448, 255, 453, BLUE, 3);
+  seg(255, 453, 330, 448, BLUE, 3);
+  seg(30, 458, 105, 463, BLUE, 3);
+  seg(105, 463, 180, 458, BLUE, 3);
+  seg(180, 458, 255, 463, BLUE, 3);
+  seg(255, 463, 330, 458, BLUE, 3);
+  seg(30, 468, 105, 473, BLUE, 3);
+  seg(105, 473, 180, 468, BLUE, 3);
+  seg(180, 468, 255, 473, BLUE, 3);
+  seg(255, 473, 330, 468, BLUE, 3);
+  ring(302, 428, 15, BANNER, 4);
+  seg(291, 417, 313, 439, BANNER, 4);
+  card(24, 486, 312, ORANGE, "storm", "STORM - USA", ["STORM LEAVES", "500,000 DARK"], "POWER OUT ACROSS THE EAST. MACYS PARADE MOVED TO SATURDAY.");
+  card(24, 692, 312, BANNER, "barrel", "MARKETS", ["OIL NEARS", "$100 A BARREL"], "BRENT 95.44 DOLLARS. FIRST WEEKLY GAIN IN NOVEMBER.");
 
   // Column 2: war and conflict.
   bar(356, 120, 312, "WAR");
@@ -329,10 +444,20 @@ function drawPage(): void {
   bar(688, 120, 312, "THE WORLD");
   WORLD.forEach((s, i) => card(688, 164 + i * 118, 312, s[0], s[1], s[2], s[3], s[4]));
 
-  // Bottom strip: the rest of the day.
+  // Bottom strip: the rest of the day, as a three-column index of briefs.
   box(24, 880, 976, 120, DEEP);
-  text(44, 892, "ALSO TODAY:", 2, GOLD);
-  para(44, 912, STRIP, 2, 78, WHITE, 14);
+  text(44, 888, "ALSO TODAY:", 2, GOLD);
+  for (let c = 0; c < 3; c++) {
+    for (let r = 0; r < 6; r++) {
+      const i = c * 6 + r;
+      if (i >= STRIP_ITEMS.length) break;
+      const ix = 44 + c * 312;
+      const iy = 906 + r * 15;
+      box(ix, iy + 3, 8, 8, GOLD);
+      text(ix + 14, iy, STRIP_ITEMS[i], 2, WHITE);
+    }
+  }
+  textCentred(512, 1006, "THE WORLD IN ONE DAY - FRIDAY 27 NOVEMBER 2026", 2, GREY);
 }
 
 drawPage();

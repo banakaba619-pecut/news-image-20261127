@@ -73,15 +73,16 @@ Column 3 (THE WORLD):
 Also today (bottom strip, 17 items):
 - CPTPP INDONESIA TALKS — bloc agreed in Hanoi to start accession talks with
   Indonesia, the Philippines and the UAE. (Reuters 27 Nov)
-- INDIA RESCUES 164 INDONESIANS — Delhi police freed 164 Indonesians and
-  Malaysians from a cyber-scam trafficking racket in Noida.
+- 164 FREED IN INDIA — Delhi police freed 164 people (92 Indonesians and
+  72 Malaysians) from a cyber-scam trafficking racket in Noida.
   (Reuters 27 Nov; Hindu BusinessLine)
 - PONGKOR 13 DEAD — search called off for 14 missing miners after flooding in
   the Pongkor gold mine, Bogor; 13 dead. (AFP 27 Nov)
 - WALL ST BEST WEEK — S&P +5.6% for the week, best since April 2025; Dow
   best week since 2022. (AP 27 Nov)
-- BLACK FRIDAY $13BN ONLINE — Adobe tally released the evening of 27 Nov put
-  US online Black Friday sales past $13bn. (Reuters/Adobe)
+- BLACK FRIDAY $13BN — Adobe tally released the evening of 27 Nov put
+  US online Black Friday sales past $13bn. (Reuters/Adobe; the strip
+  shortens the item to "$13BN" — the figure is the online tally.)
 - FRANCE IN RECESSION — INSEE revised Q3 GDP to -0.2%, putting France in
   technical recession; deficit 5.6% of GDP; S&P warned of a downgrade.
   (Le Monde 27 Nov; Reuters)
